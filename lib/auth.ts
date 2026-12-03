@@ -1,10 +1,9 @@
 import { betterAuth } from 'better-auth'
-import { Pool } from 'pg'
+import { pool } from '@/lib/db'
 import { z } from 'zod'
 const env = process.env
 const productionOrigins = [env.VERCEL_PROJECT_PRODUCTION_URL, env.VERCEL_URL].filter(Boolean).map(host => `https://${host}`)
 const previewOrigins = ['http://localhost:3000',env.V0_RUNTIME_URL,env.V0_DEV_APP_URL,env.V0_BUILD_URL,env.V0_SANDBOX_URL].filter((s):s is string=>!!s)
-const pool = new Pool({connectionString:env.DATABASE_URL,max:5})
 export const auth = betterAuth({
  database:pool,
  baseURL:env.BETTER_AUTH_URL ?? productionOrigins[0] ?? env.V0_RUNTIME_URL,
