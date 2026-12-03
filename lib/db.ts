@@ -1,7 +1,9 @@
 import { Pool } from 'pg'
 
 // A integração Neon da Vercel cria DATABASE_URL (e POSTGRES_URL como alternativa).
-export const databaseUrl = process.env.DATABASE_URL ?? process.env.POSTGRES_URL
+const rawUrl = process.env.DATABASE_URL ?? process.env.POSTGRES_URL
+// Força verificação completa do certificado TLS do banco (evita ataque man-in-the-middle).
+export const databaseUrl = rawUrl?.replace(/sslmode=(prefer|require|verify-ca)/, 'sslmode=verify-full')
 export const hasDatabase = !!databaseUrl
 
 export const pool = new Pool({ connectionString: databaseUrl, max: 5 })
