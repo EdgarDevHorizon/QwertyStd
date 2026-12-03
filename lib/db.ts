@@ -32,6 +32,9 @@ create table if not exists "verification" (
   "expiresAt" timestamp not null,
   "createdAt" timestamp default now(), "updatedAt" timestamp default now()
 );
+create table if not exists "rateLimit" (
+  "id" text primary key, "key" text not null unique, "count" integer not null, "lastRequest" bigint not null
+);
 create index if not exists "session_userId_idx" on "session"("userId");
 create index if not exists "account_userId_idx" on "account"("userId");
 create index if not exists "verification_identifier_idx" on "verification"("identifier");
