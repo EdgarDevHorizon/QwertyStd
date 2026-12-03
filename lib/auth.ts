@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth'
 import { APIError } from 'better-auth/api'
 import { pool } from '@/lib/db'
+import { emailEnabled, sendVerificationEmail } from '@/lib/email'
 import { z } from 'zod'
 
 const env = process.env
@@ -29,7 +30,22 @@ export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL ?? productionOrigins[0] ?? env.V0_RUNTIME_URL,
   trustedOrigins: env.NODE_ENV === 'development' ? previewOrigins : productionOrigins,
-  emailAndPassword: { enabled: true, autoSignIn: true, minPasswordLength: 10, maxPasswordLength: 128 },
+  // Com o Resend configurado, a conta só entra depois de confirmar o e-mail.
+  emailAndPassword: {
+    enabled: true,
+    autoSignIn: !emailEnabled,
+    requireEmailVerification: emailEnabled,
+    minPasswordLength: 10,
+    maxPasswordLength: 128,
+  },
+  emailVerification: {
+    sendOnSignUp: emailEnabled,
+    autoSignInAfterVerification: true,
+    expiresIn: 60 * 60,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendVerificationEmail(user.email, user.name, url)
+    },
+  },
   user: {
     additionalFields: { phone: { type: 'string', required: true, validator: { input: phone } } },
   },
@@ -47,6 +63,7 @@ export const auth = betterAuth({
       '/update-user': { window: 60, max: 10 },
       '/change-password': { window: 300, max: 5 },
       '/change-email': { window: 300, max: 3 },
+      '/send-verification-email': { window: 300, max: 3 },
     },
   },
   databaseHooks: {
